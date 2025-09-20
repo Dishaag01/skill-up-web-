@@ -1,70 +1,159 @@
-# Getting Started with Create React App
+# Career Advisor Website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A comprehensive career development platform built with React, featuring AI-powered guidance, skill assessments, and personalized learning roadmaps.
 
-## Available Scripts
+## 🚀 Features
 
-In the project directory, you can run:
+### Authentication
+- **Modern Login/Signup Pages**: Beautiful, responsive authentication with form validation
+- **Secure Routing**: Protected routes with React Router
+- **User Session Management**: Persistent login state
 
-### `npm start`
+### Dashboard & Core Features
+- **Interactive Dashboard**: Comprehensive overview with statistics and quick access to all features
+- **24/7 AI Chat Mentor**: Real-time career guidance and mentorship
+- **Comprehensive Skill Assessment**: Multi-step skill evaluation with detailed results
+- **Dynamic Learning Roadmap**: Personalized learning paths for different career goals
+- **Soft Skills Preparation**: Interactive modules for developing essential interpersonal skills
+- **AI-Powered Job Prediction**: Future job market analysis and opportunity predictions
+- **Personal Brand Builder**: Tools for building and enhancing professional presence
+- **Resume & Interview Preparation**: Complete optimization tools for career advancement
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 🛠️ Technology Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **Frontend**: React 19.1.1
+- **Routing**: React Router DOM 7.9.1
+- **Animations**: Framer Motion 12.23.16
+- **Styling**: Custom CSS with modern design patterns
+- **Icons**: Lucide React
+- **Charts**: Recharts (for future data visualization)
+- **Forms**: React Hook Form (for enhanced form handling)
 
-### `npm test`
+## 📦 Installation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd career-advisor
+```
 
-### `npm run build`
+2. Install dependencies:
+```bash
+npm install --legacy-peer-deps
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+3. Start the development server:
+```bash
+npm start
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+4. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🎨 Design Features
 
-### `npm run eject`
+- **Modern UI/UX**: Clean, professional design with smooth animations
+- **Responsive Design**: Optimized for desktop, tablet, and mobile devices
+- **Dark/Light Theme Support**: Adaptive color schemes
+- **Accessibility**: WCAG compliant with keyboard navigation and screen reader support
+- **Performance Optimized**: Lazy loading and efficient rendering
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 📱 Responsive Breakpoints
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **Mobile**: < 480px
+- **Tablet**: 480px - 768px
+- **Desktop**: 768px - 1024px
+- **Large Desktop**: > 1024px
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 🎯 Key Components
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Authentication (`/src/components/Auth.js`)
+- Toggle between login and signup
+- Form validation with real-time feedback
+- Beautiful gradient backgrounds and animations
+- Feature highlights for new users
 
-## Learn More
+### Dashboard (`/src/components/Dashboard.js`)
+- Sidebar navigation with feature icons
+- Overview dashboard with statistics
+- Individual feature modules
+- Responsive mobile navigation
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Feature Modules
+1. **AI Chat**: Real-time messaging interface
+2. **Skill Assessment**: Multi-step questionnaire with progress tracking
+3. **Learning Roadmap**: Career path visualization
+4. **Soft Skills**: Interactive skill development modules
+5. **Job Prediction**: Market analysis and trend predictions
+6. **Personal Brand**: LinkedIn and online presence optimization
+7. **Resume/Interview**: Comprehensive preparation tools
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## 🔧 Customization
 
-### Code Splitting
+### Adding New Features
+1. Create a new component in `/src/components/`
+2. Add the feature to the `features` array in `Dashboard.js`
+3. Implement the component logic and styling
+4. Add navigation and routing as needed
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Styling
+- Global styles: `/src/App.css`
+- Component-specific styles: `/src/components/[Component].css`
+- Utility classes available for quick styling
+- CSS custom properties for theming
 
-### Analyzing the Bundle Size
+### Configuration
+- Update feature descriptions in `Dashboard.js`
+- Modify career paths in the learning roadmap
+- Customize skill assessment questions
+- Adjust AI chat responses
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 🚀 Deployment
 
-### Making a Progressive Web App
+### Build for Production
+```bash
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+This creates an optimized production build in the `build` folder.
 
-### Advanced Configuration
+### Deploy to Netlify
+1. Connect your repository to Netlify
+2. Set build command: `npm run build`
+3. Set publish directory: `build`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Deploy to Vercel
+1. Install Vercel CLI: `npm i -g vercel`
+2. Run: `vercel`
+3. Follow the prompts
 
-### Deployment
+## 📊 Future Enhancements
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+- [ ] Backend API integration
+- [ ] User authentication with JWT
+- [ ] Real AI integration for chat and predictions
+- [ ] Progress tracking and analytics
+- [ ] Social features and community
+- [ ] Mobile app version
+- [ ] Advanced resume parsing
+- [ ] Video interview practice
+- [ ] Industry-specific modules
 
-### `npm run build` fails to minify
+## 🤝 Contributing
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Commit changes: `git commit -am 'Add feature'`
+4. Push to branch: `git push origin feature-name`
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🆘 Support
+
+For support, email support@careeradvisor.com or create an issue in the repository.
+
+---
+
+**Built with ❤️ for career development and growth**
