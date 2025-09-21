@@ -7,7 +7,6 @@ import {
   Brain, 
   Users, 
   TrendingUp, 
-  Star, 
   FileText,
   Menu,
   X,
@@ -56,16 +55,8 @@ const Dashboard = ({ userEmail, onLogout }) => {
       gradient: 'linear-gradient(135deg, #6366f1 0%, #3b82f6 100%)'
     },
     {
-      id: 'personal-brand',
-      title: 'Personal Brand Builder',
-      description: 'Build and enhance your professional brand',
-      icon: Star,
-      color: 'from-yellow-500 to-orange-600',
-      gradient: 'linear-gradient(135deg, #eab308 0%, #f97316 100%)'
-    },
-    {
       id: 'resume-builder',
-      title: 'Resume Builder',
+      title: 'Resume Optimizer',
       description: 'Create and optimize your professional resume',
       icon: FileText,
       color: 'from-purple-500 to-indigo-600',
@@ -91,8 +82,6 @@ const Dashboard = ({ userEmail, onLogout }) => {
         return <SoftSkillsComponent />;
       case 'job-prediction':
         return <JobPredictionComponent />;
-      case 'personal-brand':
-        return <PersonalBrandComponent />;
       case 'resume-builder':
         return <ResumeBuilderComponent />;
       case 'interview-prep':
@@ -619,8 +608,87 @@ const DynamicLearningRoadmapComponent = () => {
   );
 };
 
-// Soft Skills Component
+// Soft Skills Preparation Component with AI Communication Training
 const SoftSkillsComponent = () => {
+  const [activeTab, setActiveTab] = useState('communication');
+  const [communicationScenario, setCommunicationScenario] = useState('');
+  const [userResponse, setUserResponse] = useState('');
+  const [aiFeedback, setAiFeedback] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [currentScenario, setCurrentScenario] = useState(null);
+
+  const communicationScenarios = [
+    {
+      id: 1,
+      title: "Difficult Conversation with Manager",
+      description: "Your manager has been assigning you unrealistic deadlines. How would you address this professionally?",
+      context: "You're a software developer who has been consistently receiving projects with tight deadlines that affect code quality."
+    },
+    {
+      id: 2,
+      title: "Team Conflict Resolution",
+      description: "Two team members are having a disagreement about project direction. How would you mediate this situation?",
+      context: "You're a project manager and two senior developers have conflicting opinions on the technical approach."
+    },
+    {
+      id: 3,
+      title: "Client Presentation",
+      description: "You need to present a technical solution to a non-technical client. How would you explain complex concepts clearly?",
+      context: "You're presenting a new software architecture to business stakeholders who don't have technical backgrounds."
+    },
+    {
+      id: 4,
+      title: "Giving Constructive Feedback",
+      description: "A junior team member's code quality is below standards. How would you provide helpful feedback?",
+      context: "You're a senior developer reviewing code from a junior colleague who seems to be struggling."
+    },
+    {
+      id: 5,
+      title: "Negotiating Salary",
+      description: "You want to discuss a salary increase with your manager. How would you approach this conversation?",
+      context: "You've been with the company for 2 years and have consistently exceeded expectations."
+    }
+  ];
+
+  const analyzeCommunication = async () => {
+    if (!userResponse.trim()) {
+      alert('Please provide your response before getting AI feedback');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/communication/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          scenario: currentScenario,
+          userResponse: userResponse
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setAiFeedback(data.feedback);
+      } else {
+        throw new Error(data.error || 'Failed to analyze communication');
+      }
+    } catch (error) {
+      console.error('Communication analysis error:', error);
+      alert('Failed to analyze your response. Please try again.');
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const startScenario = (scenario) => {
+    setCurrentScenario(scenario);
+    setUserResponse('');
+    setAiFeedback(null);
+  };
+
   const softSkills = [
     { name: 'Communication', level: 85, description: 'Express ideas clearly and effectively' },
     { name: 'Leadership', level: 70, description: 'Guide and inspire team members' },
@@ -633,10 +701,26 @@ const SoftSkillsComponent = () => {
   return (
     <div className="soft-skills-container">
       <div className="skills-header">
-        <h3>Soft Skills Assessment</h3>
-        <p>Develop essential interpersonal and professional skills</p>
+        <h3>Soft Skills Preparation</h3>
+        <p>Develop essential interpersonal and professional skills with AI-powered training</p>
       </div>
       
+      <div className="skills-tabs">
+        <button 
+          className={`tab-btn ${activeTab === 'assessment' ? 'active' : ''}`}
+          onClick={() => setActiveTab('assessment')}
+        >
+          Skills Assessment
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'communication' ? 'active' : ''}`}
+          onClick={() => setActiveTab('communication')}
+        >
+          Communication Training
+        </button>
+      </div>
+
+      {activeTab === 'assessment' && (
       <div className="skills-grid">
         {softSkills.map((skill, index) => (
           <div key={index} className="skill-card">
@@ -655,112 +739,758 @@ const SoftSkillsComponent = () => {
           </div>
         ))}
       </div>
+      )}
+
+      {activeTab === 'communication' && (
+        <div className="communication-training">
+          <div className="training-header">
+            <h4>AI-Powered Communication Training</h4>
+            <p>Practice real-world communication scenarios and get instant AI feedback</p>
+          </div>
+
+          <div className="scenarios-section">
+            <h5>Choose a Communication Scenario:</h5>
+            <div className="scenarios-grid">
+              {communicationScenarios.map((scenario) => (
+                <div key={scenario.id} className="scenario-card">
+                  <h6>{scenario.title}</h6>
+                  <p>{scenario.description}</p>
+                  <button 
+                    className="start-scenario-btn"
+                    onClick={() => startScenario(scenario)}
+                  >
+                    Start Practice
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {currentScenario && (
+            <div className="scenario-practice">
+              <div className="scenario-details">
+                <h5>{currentScenario.title}</h5>
+                <div className="scenario-context">
+                  <strong>Context:</strong> {currentScenario.context}
+                </div>
+                <div className="scenario-question">
+                  <strong>Your Task:</strong> {currentScenario.description}
+                </div>
+              </div>
+
+              <div className="response-section">
+                <label htmlFor="userResponse">Your Response:</label>
+                <textarea
+                  id="userResponse"
+                  placeholder="Type your response here..."
+                  value={userResponse}
+                  onChange={(e) => setUserResponse(e.target.value)}
+                  rows={6}
+                />
+                <button 
+                  className="analyze-btn"
+                  onClick={analyzeCommunication}
+                  disabled={isAnalyzing}
+                >
+                  {isAnalyzing ? 'Analyzing...' : 'Get AI Feedback'}
+                </button>
+              </div>
+
+              {aiFeedback && (
+                <div className="ai-feedback">
+                  <h5>AI Feedback & Suggestions:</h5>
+                  <div className="feedback-content">
+                    <div className="feedback-section">
+                      <strong>Strengths:</strong>
+                      <ul>
+                        {aiFeedback.strengths?.map((strength, index) => (
+                          <li key={index}>{strength}</li>
+                        )) || ['Good structure', 'Professional tone', 'Clear objectives']}
+                      </ul>
+                    </div>
+                    <div className="feedback-section">
+                      <strong>Areas for Improvement:</strong>
+                      <ul>
+                        {aiFeedback.improvements?.map((improvement, index) => (
+                          <li key={index}>{improvement}</li>
+                        )) || ['Add more specific examples', 'Include quantifiable results', 'Consider alternative approaches']}
+                      </ul>
+                    </div>
+                    <div className="feedback-section">
+                      <strong>Communication Score:</strong>
+                      <span className="score">{aiFeedback.score || 85}/100</span>
+                    </div>
+                    <div className="feedback-section">
+                      <strong>Suggested Improvements:</strong>
+                      <p>{aiFeedback.suggestions || 'Consider being more specific with examples and including measurable outcomes in your response.'}</p>
+                    </div>
+                  </div>
+                  <button 
+                    className="try-again-btn"
+                    onClick={() => {
+                      setUserResponse('');
+                      setAiFeedback(null);
+                    }}
+                  >
+                    Try Again
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
 
-// Job Prediction Component
+// Job Prediction Component with Comprehensive Job Market Analysis
 const JobPredictionComponent = () => {
-  const predictions = [
-    { job: 'AI Engineer', demand: 'Very High', growth: '+35%', salary: '$120k-$200k' },
-    { job: 'Data Scientist', demand: 'High', growth: '+28%', salary: '$100k-$180k' },
-    { job: 'UX Designer', demand: 'High', growth: '+22%', salary: '$80k-$150k' },
-    { job: 'Product Manager', demand: 'Very High', growth: '+30%', salary: '$110k-$190k' },
-    { job: 'DevOps Engineer', demand: 'High', growth: '+25%', salary: '$95k-$170k' }
+  const [activeTab, setActiveTab] = useState('trending');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  
+  const trendingAIJobs = [
+    { 
+      job: 'AI Engineer', 
+      demand: 'Very High', 
+      growth: '+45%', 
+      salary: '$120k-$250k',
+      description: 'Build and deploy AI systems, machine learning models, and intelligent applications',
+      skills: ['Python', 'TensorFlow', 'PyTorch', 'MLOps', 'Cloud Platforms'],
+      experience: '2-5 years',
+      companies: ['Google', 'Microsoft', 'OpenAI', 'Meta', 'Tesla']
+    },
+    { 
+      job: 'Machine Learning Engineer', 
+      demand: 'Very High', 
+      growth: '+42%', 
+      salary: '$110k-$240k',
+      description: 'Design, implement, and optimize machine learning algorithms and systems',
+      skills: ['Python', 'Scikit-learn', 'Deep Learning', 'Statistics', 'Data Engineering'],
+      experience: '2-6 years',
+      companies: ['Amazon', 'Netflix', 'Uber', 'Airbnb', 'Spotify']
+    },
+    { 
+      job: 'AI Research Scientist', 
+      demand: 'High', 
+      growth: '+38%', 
+      salary: '$140k-$300k',
+      description: 'Conduct cutting-edge research in artificial intelligence and develop new algorithms',
+      skills: ['PhD in AI/ML', 'Research Publications', 'Advanced Mathematics', 'Deep Learning'],
+      experience: 'PhD + 2-5 years',
+      companies: ['DeepMind', 'OpenAI', 'Anthropic', 'Google Research', 'Meta AI']
+    },
+    { 
+      job: 'Data Scientist', 
+      demand: 'Very High', 
+      growth: '+35%', 
+      salary: '$95k-$200k',
+      description: 'Extract insights from data using statistical analysis and machine learning',
+      skills: ['Python/R', 'SQL', 'Statistics', 'Data Visualization', 'Business Acumen'],
+      experience: '1-4 years',
+      companies: ['Facebook', 'LinkedIn', 'Twitter', 'Salesforce', 'Adobe']
+    },
+    { 
+      job: 'AI Product Manager', 
+      demand: 'High', 
+      growth: '+40%', 
+      salary: '$130k-$220k',
+      description: 'Lead AI product development and strategy, bridging technical and business needs',
+      skills: ['Product Strategy', 'AI/ML Knowledge', 'User Research', 'Agile', 'Leadership'],
+      experience: '3-7 years',
+      companies: ['Apple', 'Tesla', 'Waymo', 'Palantir', 'Scale AI']
+    },
+    { 
+      job: 'Computer Vision Engineer', 
+      demand: 'High', 
+      growth: '+36%', 
+      salary: '$105k-$220k',
+      description: 'Develop systems that can interpret and understand visual information',
+      skills: ['OpenCV', 'TensorFlow', 'PyTorch', 'Image Processing', 'Neural Networks'],
+      experience: '2-5 years',
+      companies: ['Tesla', 'Waymo', 'Cruise', 'NVIDIA', 'Intel']
+    },
+    { 
+      job: 'Natural Language Processing Engineer', 
+      demand: 'High', 
+      growth: '+33%', 
+      salary: '$100k-$210k',
+      description: 'Build systems that understand, interpret, and generate human language',
+      skills: ['Transformers', 'BERT', 'GPT', 'NLTK', 'spaCy'],
+      experience: '2-5 years',
+      companies: ['OpenAI', 'Anthropic', 'Cohere', 'Hugging Face', 'Google']
+    },
+    { 
+      job: 'Robotics Engineer', 
+      demand: 'High', 
+      growth: '+32%', 
+      salary: '$90k-$190k',
+      description: 'Design and develop autonomous robots and robotic systems',
+      skills: ['ROS', 'C++', 'Python', 'Control Systems', 'Mechanical Engineering'],
+      experience: '2-6 years',
+      companies: ['Boston Dynamics', 'Tesla', 'Waymo', 'Cruise', 'iRobot']
+    },
+    { 
+      job: 'AI Ethics Specialist', 
+      demand: 'Emerging', 
+      growth: '+50%', 
+      salary: '$85k-$160k',
+      description: 'Ensure AI systems are developed and deployed responsibly and ethically',
+      skills: ['Ethics', 'Policy', 'AI Governance', 'Risk Assessment', 'Compliance'],
+      experience: '1-4 years',
+      companies: ['Microsoft', 'Google', 'IBM', 'Accenture', 'Deloitte']
+    },
+    { 
+      job: 'AI Solutions Architect', 
+      demand: 'High', 
+      growth: '+37%', 
+      salary: '$125k-$230k',
+      description: 'Design end-to-end AI solutions and architectures for enterprise clients',
+      skills: ['System Design', 'Cloud Architecture', 'AI/ML Platforms', 'DevOps', 'Consulting'],
+      experience: '5-10 years',
+      companies: ['AWS', 'Azure', 'GCP', 'IBM', 'Accenture']
+    }
   ];
+
+  const allJobPredictions = [
+    // Technology & Software
+    { 
+      job: 'Software Engineer', 
+      demand: 'Very High', 
+      growth: '+25%', 
+      salary: '$80k-$180k',
+      category: 'Technology',
+      description: 'Design, develop, and maintain software applications and systems',
+      skills: ['Programming Languages', 'Software Development', 'Problem Solving', 'Team Collaboration'],
+      experience: '0-5 years',
+      companies: ['Google', 'Microsoft', 'Amazon', 'Apple', 'Meta']
+    },
+    { 
+      job: 'DevOps Engineer', 
+      demand: 'High', 
+      growth: '+22%', 
+      salary: '$95k-$170k',
+      category: 'Technology',
+      description: 'Bridge development and operations, automate deployment pipelines',
+      skills: ['CI/CD', 'Cloud Platforms', 'Containerization', 'Infrastructure as Code'],
+      experience: '2-6 years',
+      companies: ['AWS', 'Azure', 'Google Cloud', 'Netflix', 'Spotify']
+    },
+    { 
+      job: 'Cybersecurity Analyst', 
+      demand: 'Very High', 
+      growth: '+30%', 
+      salary: '$85k-$160k',
+      category: 'Technology',
+      description: 'Protect organizations from cyber threats and security breaches',
+      skills: ['Security Analysis', 'Risk Assessment', 'Incident Response', 'Compliance'],
+      experience: '1-4 years',
+      companies: ['CrowdStrike', 'Palo Alto Networks', 'FireEye', 'IBM', 'Accenture']
+    },
+    { 
+      job: 'Cloud Architect', 
+      demand: 'High', 
+      growth: '+28%', 
+      salary: '$110k-$200k',
+      category: 'Technology',
+      description: 'Design and implement cloud infrastructure solutions',
+      skills: ['Cloud Platforms', 'System Design', 'Architecture', 'Cost Optimization'],
+      experience: '3-7 years',
+      companies: ['AWS', 'Microsoft Azure', 'Google Cloud', 'Oracle', 'IBM']
+    },
+    { 
+      job: 'Full Stack Developer', 
+      demand: 'Very High', 
+      growth: '+24%', 
+      salary: '$75k-$150k',
+      category: 'Technology',
+      description: 'Develop both frontend and backend components of web applications',
+      skills: ['Frontend Frameworks', 'Backend Development', 'Database Management', 'API Design'],
+      experience: '1-5 years',
+      companies: ['Shopify', 'Stripe', 'Airbnb', 'Uber', 'Lyft']
+    },
+
+    // Healthcare & Medical
+    { 
+      job: 'Data Scientist', 
+      demand: 'Very High', 
+      growth: '+35%', 
+      salary: '$95k-$200k',
+      category: 'Healthcare',
+      description: 'Extract insights from healthcare data to improve patient outcomes',
+      skills: ['Python/R', 'Machine Learning', 'Statistics', 'Healthcare Analytics'],
+      experience: '1-4 years',
+      companies: ['Johnson & Johnson', 'Pfizer', 'Merck', 'Novartis', 'Roche']
+    },
+    { 
+      job: 'Telehealth Coordinator', 
+      demand: 'High', 
+      growth: '+40%', 
+      salary: '$45k-$75k',
+      category: 'Healthcare',
+      description: 'Facilitate remote healthcare services and patient care coordination',
+      skills: ['Healthcare Systems', 'Patient Care', 'Technology Integration', 'Communication'],
+      experience: '1-3 years',
+      companies: ['Teladoc', 'Amwell', 'MDLive', 'Doctor on Demand', 'Cleveland Clinic']
+    },
+    { 
+      job: 'Medical Device Engineer', 
+      demand: 'High', 
+      growth: '+26%', 
+      salary: '$70k-$130k',
+      category: 'Healthcare',
+      description: 'Design and develop medical devices and equipment',
+      skills: ['Biomedical Engineering', 'Regulatory Compliance', 'Product Development', 'Quality Assurance'],
+      experience: '2-6 years',
+      companies: ['Medtronic', 'Boston Scientific', 'Stryker', 'Abbott', 'Baxter']
+    },
+    { 
+      job: 'Healthcare Data Analyst', 
+      demand: 'High', 
+      growth: '+32%', 
+      salary: '$60k-$110k',
+      category: 'Healthcare',
+      description: 'Analyze healthcare data to improve operations and patient care',
+      skills: ['Data Analysis', 'Healthcare Systems', 'SQL', 'Statistical Analysis'],
+      experience: '1-4 years',
+      companies: ['Kaiser Permanente', 'Mayo Clinic', 'Cleveland Clinic', 'Johns Hopkins', 'UCLA Health']
+    },
+
+    // Finance & Fintech
+    { 
+      job: 'Fintech Product Manager', 
+      demand: 'High', 
+      growth: '+38%', 
+      salary: '$100k-$180k',
+      category: 'Finance',
+      description: 'Lead development of financial technology products and services',
+      skills: ['Product Strategy', 'Financial Services', 'User Research', 'Agile Development'],
+      experience: '3-7 years',
+      companies: ['Stripe', 'Square', 'PayPal', 'Robinhood', 'Coinbase']
+    },
+    { 
+      job: 'Blockchain Developer', 
+      demand: 'High', 
+      growth: '+45%', 
+      salary: '$90k-$180k',
+      category: 'Finance',
+      description: 'Develop decentralized applications and blockchain solutions',
+      skills: ['Solidity', 'Smart Contracts', 'Web3', 'Cryptocurrency', 'DeFi'],
+      experience: '2-5 years',
+      companies: ['Coinbase', 'Binance', 'Ethereum Foundation', 'Chainlink', 'Polygon']
+    },
+    { 
+      job: 'Financial Analyst', 
+      demand: 'High', 
+      growth: '+20%', 
+      salary: '$55k-$100k',
+      category: 'Finance',
+      description: 'Analyze financial data to guide business decisions and investments',
+      skills: ['Financial Modeling', 'Excel', 'Data Analysis', 'Risk Assessment'],
+      experience: '1-4 years',
+      companies: ['Goldman Sachs', 'JPMorgan Chase', 'Morgan Stanley', 'BlackRock', 'Vanguard']
+    },
+    { 
+      job: 'Risk Management Specialist', 
+      demand: 'High', 
+      growth: '+28%', 
+      salary: '$70k-$130k',
+      category: 'Finance',
+      description: 'Identify and mitigate financial and operational risks',
+      skills: ['Risk Assessment', 'Compliance', 'Financial Analysis', 'Regulatory Knowledge'],
+      experience: '2-6 years',
+      companies: ['Deloitte', 'PwC', 'EY', 'KPMG', 'Accenture']
+    },
+
+    // Marketing & Digital
+    { 
+      job: 'Digital Marketing Manager', 
+      demand: 'High', 
+      growth: '+26%', 
+      salary: '$60k-$120k',
+      category: 'Marketing',
+      description: 'Develop and execute digital marketing strategies across multiple channels',
+      skills: ['SEO/SEM', 'Social Media', 'Content Marketing', 'Analytics', 'Campaign Management'],
+      experience: '2-5 years',
+      companies: ['Google', 'Facebook', 'HubSpot', 'Salesforce', 'Adobe']
+    },
+    { 
+      job: 'UX/UI Designer', 
+      demand: 'Very High', 
+      growth: '+22%', 
+      salary: '$75k-$140k',
+      category: 'Marketing',
+      description: 'Design user experiences and interfaces for digital products',
+      skills: ['Design Tools', 'User Research', 'Prototyping', 'Visual Design', 'Usability Testing'],
+      experience: '1-5 years',
+      companies: ['Apple', 'Google', 'Microsoft', 'Airbnb', 'Spotify']
+    },
+    { 
+      job: 'Content Creator', 
+      demand: 'High', 
+      growth: '+35%', 
+      salary: '$40k-$100k',
+      category: 'Marketing',
+      description: 'Create engaging content for social media, websites, and marketing campaigns',
+      skills: ['Content Creation', 'Social Media', 'Video Production', 'Copywriting', 'Brand Management'],
+      experience: '1-4 years',
+      companies: ['TikTok', 'Instagram', 'YouTube', 'Netflix', 'Disney']
+    },
+    { 
+      job: 'Growth Marketing Specialist', 
+      demand: 'High', 
+      growth: '+30%', 
+      salary: '$65k-$125k',
+      category: 'Marketing',
+      description: 'Focus on user acquisition, retention, and revenue growth strategies',
+      skills: ['Growth Hacking', 'A/B Testing', 'Analytics', 'Conversion Optimization', 'Retention Strategies'],
+      experience: '2-5 years',
+      companies: ['Shopify', 'Stripe', 'Slack', 'Zoom', 'Notion']
+    },
+
+    // Education & Training
+    { 
+      job: 'Online Learning Specialist', 
+      demand: 'High', 
+      growth: '+42%', 
+      salary: '$50k-$90k',
+      category: 'Education',
+      description: 'Design and deliver online educational programs and courses',
+      skills: ['Instructional Design', 'E-learning Platforms', 'Content Development', 'Student Engagement'],
+      experience: '1-4 years',
+      companies: ['Coursera', 'Udemy', 'Khan Academy', 'edX', 'MasterClass']
+    },
+    { 
+      job: 'Educational Technology Coordinator', 
+      demand: 'High', 
+      growth: '+28%', 
+      salary: '$55k-$95k',
+      category: 'Education',
+      description: 'Integrate technology into educational environments and curriculum',
+      skills: ['Educational Technology', 'Curriculum Development', 'Teacher Training', 'Technology Integration'],
+      experience: '2-5 years',
+      companies: ['Google for Education', 'Microsoft Education', 'Apple Education', 'Canvas', 'Blackboard']
+    },
+
+    // Sustainability & Green Jobs
+    { 
+      job: 'Sustainability Manager', 
+      demand: 'High', 
+      growth: '+38%', 
+      salary: '$70k-$130k',
+      category: 'Sustainability',
+      description: 'Develop and implement environmental sustainability initiatives',
+      skills: ['Environmental Science', 'Sustainability Planning', 'Carbon Footprint Analysis', 'Regulatory Compliance'],
+      experience: '2-6 years',
+      companies: ['Tesla', 'Patagonia', 'Interface', 'Unilever', 'Nike']
+    },
+    { 
+      job: 'Renewable Energy Engineer', 
+      demand: 'Very High', 
+      growth: '+45%', 
+      salary: '$75k-$140k',
+      category: 'Sustainability',
+      description: 'Design and develop renewable energy systems and solutions',
+      skills: ['Solar/Wind Energy', 'Energy Systems', 'Environmental Engineering', 'Project Management'],
+      experience: '2-6 years',
+      companies: ['Tesla', 'First Solar', 'Vestas', 'Siemens Gamesa', 'NextEra Energy']
+    },
+
+    // E-commerce & Retail
+    { 
+      job: 'E-commerce Manager', 
+      demand: 'High', 
+      growth: '+32%', 
+      salary: '$60k-$120k',
+      category: 'E-commerce',
+      description: 'Manage online sales channels and e-commerce operations',
+      skills: ['E-commerce Platforms', 'Digital Marketing', 'Inventory Management', 'Customer Experience'],
+      experience: '2-5 years',
+      companies: ['Amazon', 'Shopify', 'WooCommerce', 'BigCommerce', 'Magento']
+    },
+    { 
+      job: 'Supply Chain Analyst', 
+      demand: 'High', 
+      growth: '+26%', 
+      salary: '$55k-$100k',
+      category: 'E-commerce',
+      description: 'Optimize supply chain operations and logistics efficiency',
+      skills: ['Supply Chain Management', 'Data Analysis', 'Logistics', 'Inventory Optimization'],
+      experience: '1-4 years',
+      companies: ['Amazon', 'Walmart', 'FedEx', 'UPS', 'DHL']
+    },
+
+    // Sales & Business Development
+    { 
+      job: 'Sales Development Representative', 
+      demand: 'High', 
+      growth: '+24%', 
+      salary: '$45k-$80k',
+      category: 'Sales',
+      description: 'Generate leads and qualify prospects for sales teams',
+      skills: ['Lead Generation', 'Cold Outreach', 'CRM Management', 'Sales Qualification'],
+      experience: '0-3 years',
+      companies: ['Salesforce', 'HubSpot', 'Zoom', 'Slack', 'Atlassian']
+    },
+    { 
+      job: 'Business Development Manager', 
+      demand: 'High', 
+      growth: '+28%', 
+      salary: '$70k-$130k',
+      category: 'Sales',
+      description: 'Identify and develop new business opportunities and partnerships',
+      skills: ['Business Strategy', 'Partnership Development', 'Market Analysis', 'Negotiation'],
+      experience: '3-7 years',
+      companies: ['Microsoft', 'Google', 'Amazon', 'Apple', 'Meta']
+    }
+  ];
+
+  const getDemandColor = (demand) => {
+    switch (demand.toLowerCase()) {
+      case 'very high': return '#dcfce7';
+      case 'high': return '#dbeafe';
+      case 'emerging': return '#fef3c7';
+      default: return '#f3f4f6';
+    }
+  };
+
+  const getDemandTextColor = (demand) => {
+    switch (demand.toLowerCase()) {
+      case 'very high': return '#166534';
+      case 'high': return '#1e40af';
+      case 'emerging': return '#92400e';
+      default: return '#374151';
+    }
+  };
+
+  const getCategoryColor = (category) => {
+    switch (category) {
+      case 'Technology': return '#3b82f6';
+      case 'Healthcare': return '#10b981';
+      case 'Finance': return '#f59e0b';
+      case 'Marketing': return '#8b5cf6';
+      case 'Education': return '#06b6d4';
+      case 'Sustainability': return '#22c55e';
+      case 'E-commerce': return '#f97316';
+      case 'Sales': return '#ef4444';
+      default: return '#6b7280';
+    }
+  };
+
+  const categories = ['All', 'Technology', 'Healthcare', 'Finance', 'Marketing', 'Education', 'Sustainability', 'E-commerce', 'Sales'];
+  
+  const filteredJobs = selectedCategory === 'All' 
+    ? allJobPredictions 
+    : allJobPredictions.filter(job => job.category === selectedCategory);
 
   return (
     <div className="job-prediction-container">
       <div className="prediction-header">
-        <h3>Future Job Market Predictions</h3>
-        <p>Based on AI analysis of market trends and your profile</p>
+        <h3>Comprehensive Job Market Predictions (Next 5 Years)</h3>
+        <p>High-demand careers across all industries with salary expectations and growth projections</p>
       </div>
       
-      <div className="predictions-grid">
-        {predictions.map((prediction, index) => (
-          <div key={index} className="prediction-card">
-            <div className="prediction-header-card">
-              <h4>{prediction.job}</h4>
-              <span className={`demand-badge ${prediction.demand.toLowerCase().replace(' ', '-')}`}>
-                {prediction.demand}
+      <div className="prediction-tabs">
+        <button 
+          className={`tab-btn ${activeTab === 'trending' ? 'active' : ''}`}
+          onClick={() => setActiveTab('trending')}
+        >
+          Top 10 AI Jobs
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'all-jobs' ? 'active' : ''}`}
+          onClick={() => setActiveTab('all-jobs')}
+        >
+          All Industries
+        </button>
+      </div>
+
+      {activeTab === 'trending' && (
+        <div className="trending-jobs-section">
+          <div className="jobs-intro">
+            <h4>🚀 The Future of Work: AI-Powered Careers</h4>
+            <p>These roles are experiencing explosive growth as AI transforms industries worldwide. Early adoption of these skills can lead to lucrative career opportunities.</p>
+          </div>
+          
+          <div className="trending-jobs-grid">
+            {trendingAIJobs.map((job, index) => (
+              <div key={index} className="trending-job-card">
+                <div className="job-rank">
+                  <span className="rank-number">#{index + 1}</span>
+                </div>
+                
+                <div className="job-header">
+                  <h4>{job.job}</h4>
+                  <span 
+                    className="demand-badge"
+                    style={{ 
+                      backgroundColor: getDemandColor(job.demand),
+                      color: getDemandTextColor(job.demand)
+                    }}
+                  >
+                    {job.demand}
               </span>
             </div>
-            <div className="prediction-stats">
-              <div className="stat">
-                <span className="stat-label">Growth</span>
-                <span className="stat-value growth">{prediction.growth}</span>
+
+                <div className="job-description">
+                  <p>{job.description}</p>
               </div>
-              <div className="stat">
-                <span className="stat-label">Salary Range</span>
-                <span className="stat-value salary">{prediction.salary}</span>
+
+                <div className="job-stats">
+                  <div className="stat-row">
+                    <span className="stat-label">📈 Growth (5 years)</span>
+                    <span className="stat-value growth">{job.growth}</span>
               </div>
+                  <div className="stat-row">
+                    <span className="stat-label">💰 Salary Range</span>
+                    <span className="stat-value salary">{job.salary}</span>
             </div>
+                  <div className="stat-row">
+                    <span className="stat-label">⏱️ Experience</span>
+                    <span className="stat-value experience">{job.experience}</span>
+                  </div>
+                </div>
+
+                <div className="job-skills">
+                  <h5>Key Skills:</h5>
+                  <div className="skills-tags">
+                    {job.skills.map((skill, skillIndex) => (
+                      <span key={skillIndex} className="skill-tag">{skill}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="job-companies">
+                  <h5>Top Companies:</h5>
+                  <div className="companies-list">
+                    {job.companies.map((company, companyIndex) => (
+                      <span key={companyIndex} className="company-tag">{company}</span>
+                    ))}
+                  </div>
+                </div>
+
             <button className="explore-job-btn">Explore This Role</button>
           </div>
         ))}
       </div>
     </div>
-  );
-};
+      )}
 
-// Personal Brand Component
-const PersonalBrandComponent = () => {
-  return (
-    <div className="personal-brand-container">
-      <div className="brand-header">
-        <h3>Personal Brand Builder</h3>
-        <p>Build and enhance your professional brand</p>
+      {activeTab === 'all-jobs' && (
+        <div className="all-jobs-section">
+          <div className="jobs-intro">
+            <h4>🌍 Complete Job Market Overview</h4>
+            <p>Explore high-demand careers across all major industries with detailed salary information and growth projections.</p>
       </div>
       
-      <div className="brand-sections">
-        <div className="brand-section">
-          <h4>LinkedIn Profile</h4>
-          <div className="profile-score">
-            <div className="score-circle">
-              <span>75%</span>
+          <div className="category-filters">
+            <h5>Filter by Industry:</h5>
+            <div className="category-buttons">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  className={`category-btn ${selectedCategory === category ? 'active' : ''}`}
+                  onClick={() => setSelectedCategory(category)}
+                  style={{
+                    backgroundColor: selectedCategory === category ? getCategoryColor(category) : '#f8fafc',
+                    color: selectedCategory === category ? 'white' : '#64748b',
+                    borderColor: getCategoryColor(category)
+                  }}
+                >
+                  {category}
+                </button>
+              ))}
             </div>
-            <p>Your profile strength</p>
           </div>
-          <button className="improve-btn">Optimize Profile</button>
+
+          <div className="jobs-stats">
+            <div className="stat-card">
+              <h4>{filteredJobs.length}</h4>
+              <p>Jobs in {selectedCategory}</p>
+            </div>
+            <div className="stat-card">
+              <h4>${Math.round(filteredJobs.reduce((acc, job) => {
+                const avgSalary = (parseInt(job.salary.split('-')[0].replace('$', '').replace('k', '')) + 
+                                 parseInt(job.salary.split('-')[1].replace('$', '').replace('k', ''))) / 2;
+                return acc + avgSalary;
+              }, 0) / filteredJobs.length)}k</h4>
+              <p>Average Salary</p>
+            </div>
+            <div className="stat-card">
+              <h4>+{Math.round(filteredJobs.reduce((acc, job) => {
+                return acc + parseInt(job.growth.replace('+', '').replace('%', ''));
+              }, 0) / filteredJobs.length)}%</h4>
+              <p>Average Growth</p>
+            </div>
         </div>
         
-        <div className="brand-section">
-          <h4>Online Presence</h4>
-          <div className="presence-indicators">
-            <div className="indicator">
-              <span className="indicator-dot active"></span>
-              <span>LinkedIn</span>
+          <div className="all-jobs-grid">
+            {filteredJobs.map((job, index) => (
+              <div key={index} className="all-job-card">
+                <div className="job-category-badge" style={{ backgroundColor: getCategoryColor(job.category) }}>
+                  {job.category}
             </div>
-            <div className="indicator">
-              <span className="indicator-dot"></span>
-              <span>Portfolio Website</span>
+                
+                <div className="job-header">
+                  <h4>{job.job}</h4>
+                  <span 
+                    className="demand-badge"
+                    style={{ 
+                      backgroundColor: getDemandColor(job.demand),
+                      color: getDemandTextColor(job.demand)
+                    }}
+                  >
+                    {job.demand}
+                  </span>
             </div>
-            <div className="indicator">
-              <span className="indicator-dot"></span>
-              <span>GitHub</span>
+
+                <div className="job-description">
+                  <p>{job.description}</p>
             </div>
+
+                <div className="job-stats">
+                  <div className="stat-row">
+                    <span className="stat-label">📈 Growth (5 years)</span>
+                    <span className="stat-value growth">{job.growth}</span>
           </div>
-          <button className="improve-btn">Build Presence</button>
+                  <div className="stat-row">
+                    <span className="stat-label">💰 Salary Range</span>
+                    <span className="stat-value salary">{job.salary}</span>
+                  </div>
+                  <div className="stat-row">
+                    <span className="stat-label">⏱️ Experience</span>
+                    <span className="stat-value experience">{job.experience}</span>
+                  </div>
         </div>
         
-        <div className="brand-section">
-          <h4>Content Strategy</h4>
-          <div className="content-metrics">
-            <div className="metric">
-              <span className="metric-value">12</span>
-              <span className="metric-label">Posts This Month</span>
+                <div className="job-skills">
+                  <h5>Key Skills:</h5>
+                  <div className="skills-tags">
+                    {job.skills.map((skill, skillIndex) => (
+                      <span key={skillIndex} className="skill-tag">{skill}</span>
+                    ))}
             </div>
-            <div className="metric">
-              <span className="metric-value">245</span>
-              <span className="metric-label">Engagements</span>
             </div>
+
+                <div className="job-companies">
+                  <h5>Top Companies:</h5>
+                  <div className="companies-list">
+                    {job.companies.map((company, companyIndex) => (
+                      <span key={companyIndex} className="company-tag">{company}</span>
+                    ))}
           </div>
-          <button className="improve-btn">Create Content</button>
         </div>
+
+                <button className="explore-job-btn">Explore This Role</button>
       </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
 
 // Resume Builder Component
 const ResumeBuilderComponent = () => {
@@ -777,6 +1507,10 @@ const ResumeBuilderComponent = () => {
     education: [],
     skills: []
   });
+
+  const [optimizationResults, setOptimizationResults] = useState(null);
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [targetJob, setTargetJob] = useState('');
 
   const addExperience = () => {
     setResumeData(prev => ({
@@ -802,11 +1536,66 @@ const ResumeBuilderComponent = () => {
     }));
   };
 
+  const optimizeResume = async () => {
+    if (!targetJob.trim()) {
+      alert('Please enter a target job title for optimization');
+      return;
+    }
+
+    setIsOptimizing(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/resume/optimize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          resumeData,
+          targetJob
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setOptimizationResults(data.optimization);
+      } else {
+        throw new Error(data.error || 'Failed to optimize resume');
+      }
+    } catch (error) {
+      console.error('Optimization error:', error);
+      alert('Failed to optimize resume. Please try again.');
+    } finally {
+      setIsOptimizing(false);
+    }
+  };
+
+  const applyOptimization = (section, optimizedContent) => {
+    if (section === 'summary') {
+      setResumeData(prev => ({ ...prev, summary: optimizedContent }));
+    } else if (section === 'experience') {
+      setResumeData(prev => ({ ...prev, experience: optimizedContent }));
+    } else if (section === 'skills') {
+      setResumeData(prev => ({ ...prev, skills: optimizedContent }));
+    }
+  };
+
   return (
     <div className="resume-builder-container">
       <div className="resume-header">
-        <h3>Resume Builder & Optimizer</h3>
-        <p>Create a professional resume that stands out to employers</p>
+        <h3>Resume Optimizer</h3>
+        <p>Use AI to optimize your resume for specific job positions. Get suggestions for keywords, improved descriptions, and ATS-friendly formatting.</p>
+      </div>
+
+      <div className="target-job-section">
+        <label htmlFor="targetJob">Target Job Position:</label>
+        <input 
+          id="targetJob"
+          type="text" 
+          placeholder="e.g., Software Engineer, Data Scientist, Product Manager"
+          value={targetJob}
+          onChange={(e) => setTargetJob(e.target.value)}
+          className="target-job-input"
+        />
       </div>
       
       <div className="resume-sections">
@@ -869,6 +1658,18 @@ const ResumeBuilderComponent = () => {
             onChange={(e) => setResumeData(prev => ({ ...prev, summary: e.target.value }))}
             rows={4}
           ></textarea>
+          {optimizationResults?.summary && (
+            <div className="optimization-suggestion">
+              <h5>AI Optimization Suggestion:</h5>
+              <p>{optimizationResults.summary}</p>
+              <button 
+                onClick={() => applyOptimization('summary', optimizationResults.summary)}
+                className="apply-btn"
+              >
+                Apply Suggestion
+              </button>
+            </div>
+          )}
         </div>
         
         <div className="resume-section">
@@ -964,19 +1765,56 @@ const ResumeBuilderComponent = () => {
         </div>
       </div>
       
+      {optimizationResults && (
+        <div className="optimization-results">
+          <h4>AI Optimization Results</h4>
+          <div className="optimization-score">
+            <span className="score-label">ATS Score:</span>
+            <span className="score-value">{optimizationResults.atsScore || 85}/100</span>
+          </div>
+          <div className="optimization-suggestions">
+            <h5>Key Improvements:</h5>
+            <ul>
+              {optimizationResults.suggestions?.map((suggestion, index) => (
+                <li key={index}>{suggestion}</li>
+              )) || [
+                "Add more action verbs to your experience descriptions",
+                "Include relevant keywords from the job posting",
+                "Quantify your achievements with specific numbers",
+                "Ensure consistent formatting throughout the resume"
+              ].map((suggestion, index) => (
+                <li key={index}>{suggestion}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+      
       <div className="resume-actions">
         <button className="preview-btn">Preview Resume</button>
-        <button className="optimize-btn">AI Optimize</button>
+        <button 
+          className="optimize-btn" 
+          onClick={optimizeResume}
+          disabled={isOptimizing}
+        >
+          {isOptimizing ? 'Optimizing...' : 'AI Optimize'}
+        </button>
         <button className="download-btn">Download PDF</button>
       </div>
     </div>
   );
 };
 
-// Interview Preparation Component
+// Interview Preparation Component with AI Question Generation
 const InterviewPrepComponent = () => {
+  const [activeTab, setActiveTab] = useState('generate');
   const [activeCategory, setActiveCategory] = useState('behavioral');
   const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [generatedQuestions, setGeneratedQuestions] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [career, setCareer] = useState('');
+  const [experienceLevel, setExperienceLevel] = useState('intermediate');
+  const [questionCount, setQuestionCount] = useState(10);
 
   const questionCategories = {
     behavioral: {
@@ -1011,8 +1849,44 @@ const InterviewPrepComponent = () => {
     }
   };
 
+  const generateQuestions = async () => {
+    if (!career.trim()) {
+      alert('Please enter a career field');
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/generate-questions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          career: career,
+          experienceLevel: experienceLevel,
+          questionCount: questionCount
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setGeneratedQuestions(data.data);
+        setActiveTab('practice');
+      } else {
+        throw new Error(data.error || 'Failed to generate questions');
+      }
+    } catch (error) {
+      console.error('Question generation error:', error);
+      alert('Failed to generate questions. Please try again.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const nextQuestion = () => {
-    if (currentQuestion < questionCategories[activeCategory].questions.length - 1) {
+    const questions = generatedQuestions ? generatedQuestions.questions : questionCategories[activeCategory].questions;
+    if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(prev => prev + 1);
     } else {
       setCurrentQuestion(0);
@@ -1025,14 +1899,141 @@ const InterviewPrepComponent = () => {
     }
   };
 
+  const getDifficultyColor = (difficulty) => {
+    switch (difficulty.toLowerCase()) {
+      case 'easy': return '#10b981';
+      case 'medium': return '#f59e0b';
+      case 'hard': return '#ef4444';
+      default: return '#64748b';
+    }
+  };
+
   return (
     <div className="interview-prep-container">
       <div className="interview-header">
-        <h3>Interview Preparation</h3>
-        <p>Practice common interview questions and improve your interview skills</p>
+        <h3>AI-Powered Interview Preparation</h3>
+        <p>Generate personalized interview questions and practice with AI-powered tools</p>
       </div>
       
-      <div className="interview-categories">
+      <div className="interview-tabs">
+        <button 
+          className={`tab-btn ${activeTab === 'generate' ? 'active' : ''}`}
+          onClick={() => setActiveTab('generate')}
+        >
+          Generate Questions
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'practice' ? 'active' : ''}`}
+          onClick={() => setActiveTab('practice')}
+        >
+          Practice Questions
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'tools' ? 'active' : ''}`}
+          onClick={() => setActiveTab('tools')}
+        >
+          Interview Tools
+        </button>
+      </div>
+
+      {activeTab === 'generate' && (
+        <div className="question-generator">
+          <div className="generator-form">
+            <h4>Generate Personalized Interview Questions</h4>
+            <div className="form-group">
+              <label htmlFor="career">Career Field:</label>
+              <input
+                id="career"
+                type="text"
+                placeholder="e.g., Software Engineer, Data Scientist, Product Manager"
+                value={career}
+                onChange={(e) => setCareer(e.target.value)}
+              />
+            </div>
+            
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="experience">Experience Level:</label>
+                <select
+                  id="experience"
+                  value={experienceLevel}
+                  onChange={(e) => setExperienceLevel(e.target.value)}
+                >
+                  <option value="entry">Entry Level</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="senior">Senior</option>
+                  <option value="executive">Executive</option>
+                </select>
+              </div>
+              
+              <div className="form-group">
+                <label htmlFor="count">Number of Questions:</label>
+                <select
+                  id="count"
+                  value={questionCount}
+                  onChange={(e) => setQuestionCount(parseInt(e.target.value))}
+                >
+                  <option value={5}>5 Questions</option>
+                  <option value={10}>10 Questions</option>
+                  <option value={15}>15 Questions</option>
+                  <option value={20}>20 Questions</option>
+                </select>
+              </div>
+            </div>
+            
+            <button 
+              className="generate-btn"
+              onClick={generateQuestions}
+              disabled={isGenerating}
+            >
+              {isGenerating ? 'Generating Questions...' : 'Generate Questions'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'practice' && (
+        <div className="question-practice">
+          {generatedQuestions ? (
+            <div className="ai-generated-questions">
+              <div className="questions-header">
+                <h4>AI-Generated Questions for {generatedQuestions.career}</h4>
+                <span className="experience-level">{generatedQuestions.experienceLevel} Level</span>
+              </div>
+              
+              <div className="question-navigation">
+                <button className="nav-btn" onClick={prevQuestion} disabled={currentQuestion === 0}>
+                  Previous
+                </button>
+                <span className="question-counter">
+                  Question {currentQuestion + 1} of {generatedQuestions.questions.length}
+                </span>
+                <button className="nav-btn" onClick={nextQuestion}>
+                  Next
+                </button>
+              </div>
+              
+              <div className="question-card">
+                <div className="question-meta">
+                  <span 
+                    className="difficulty-badge"
+                    style={{ backgroundColor: getDifficultyColor(generatedQuestions.questions[currentQuestion].difficulty) }}
+                  >
+                    {generatedQuestions.questions[currentQuestion].difficulty}
+                  </span>
+                  <span className="category-badge">
+                    {generatedQuestions.questions[currentQuestion].category}
+                  </span>
+                </div>
+                <h5>{generatedQuestions.questions[currentQuestion].question}</h5>
+                <div className="question-tips">
+                  <strong>💡 Tips:</strong> {generatedQuestions.questions[currentQuestion].tips}
+                </div>
+                <button className="practice-btn">Start Practice</button>
+              </div>
+            </div>
+          ) : (
+            <div className="traditional-questions">
         <div className="category-tabs">
           {Object.keys(questionCategories).map((category) => (
             <button
@@ -1048,7 +2049,6 @@ const InterviewPrepComponent = () => {
           ))}
         </div>
         
-        <div className="question-practice">
           <div className="question-header">
             <h4>{questionCategories[activeCategory].title}</h4>
             <span className="question-counter">
@@ -1069,7 +2069,11 @@ const InterviewPrepComponent = () => {
             </div>
           </div>
         </div>
+          )}
+        </div>
+      )}
         
+      {activeTab === 'tools' && (
         <div className="interview-tools">
           <div className="tool-card">
             <h4>Mock Interview</h4>
@@ -1089,7 +2093,7 @@ const InterviewPrepComponent = () => {
             <button className="tool-btn">View Tips</button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
